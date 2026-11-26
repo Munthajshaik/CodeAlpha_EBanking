@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeBank - E-Banking App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#eef2f7;color:#1e293b}
+.hidden{display:none!important}
+.topbar{background:#0f2a5a;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.topbar b{font-size:20px}.topbar b span{color:#38bdf8}
+.topbar button{background:#fff;color:#0f2a5a;border:0;padding:7px 14px;border-radius:20px;font-weight:700;cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.07);margin-bottom:14px}
+.balance-card{background:linear-gradient(135deg,#0f2a5a,#2563eb);color:#fff}
+.balance-card small{opacity:.8}.balance-card h1{font-size:36px;margin:8px 0 4px}
+.balance-card p{opacity:.85;font-size:13px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.btn{border:0;padding:13px;border-radius:12px;font-weight:700;cursor:pointer;font-size:14px}
+.btn-blue{background:#2563eb;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-light{background:#e2e8f0}.btn-dark{background:#0f2a5a;color:#fff;width:100%}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.grid div{background:#f1f5f9;padding:12px 4px;border-radius:14px;cursor:pointer;font-size:12px;font-weight:600}
+.grid div span{font-size:22px;display:block}
+input,select{width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:12px;margin:8px 0;font-size:15px;outline:none}
+input:focus,select:focus{border-color:#2563eb}
+.txn{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f1f5f9}
+.txn:last-child{border:0}.txn b{font-size:14px}.txn small{color:#64748b}.plus{color:#16a34a}.minus{color:#dc2626}
+.login{max-width:400px;margin:40px auto;padding:24px;text-align:center}
+.login h1{color:#0f2a5a;font-size:32px}.login h1 span{color:#2563eb}
+.logo{font-size:52px}.badge{background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+h3{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login card">
+<div class="logo">🏦</div>
+<h1>Safe<span>Bank</span></h1>
+<p style="color:#64748b;margin:8px 0 16px">Secure E-Banking • CodeAlpha Project</p>
+<input id="userName" placeholder="Enter Your Name (e.g. Munthaj)">
+<input id="userPin" type="password" placeholder="Enter Any 4-Digit PIN (e.g. 1234)">
+<button class="btn btn-dark" onclick="login()">🔒 Login Securely</button>
+<p style="font-size:12px;color:#94a3b8;margin-top:12px">Demo App • No real money • PIN is not stored</p>
+<p style="font-size:13px;margin-top:10px">Demo Balance: <b>₹50,000</b></p>
+</div>
+
+<!-- APP -->
+<div id="appPage" class="hidden">
+<div class="topbar"><b>Safe<span>Bank</span></b><div><span id="helloName">Hi 👋</span> &nbsp;<button onclick="logout()">Logout</button></div></div>
+<div class="wrap">
+
+<div class="card balance-card">
+<small>💳 SAVINGS ACCOUNT •••• 4567</small>
+<h1 id="balance">₹50,000</h1>
+<p id="accName">Account Holder</p>
+<div style="margin-top:12px"><span class="badge">● Active</span> &nbsp; <span style="font-size:12px">IFSC: SAFE0001234</span></div>
+</div>
+
+<div class="row">
+<button class="btn btn-blue" onclick="showSection('send')">⬆️ Send Money</button>
+<button class="btn btn-green" onclick="showSection('add')">⬇️ Add Money</button>
+</div>
+<br>
+
+<div class="card">
+<h3>Quick Services</h3>
+<div class="grid">
+<div onclick="quickPay('Mobile Recharge')"><span>📱</span>Recharge</div>
+<div onclick="quickPay('Electricity Bill')"><span>💡</span>Electricity</div>
+<div onclick="quickPay('DTH Recharge')"><span>📺</span>DTH</div>
+<div onclick="quickPay('FASTag')"><span>🚗</span>FASTag</div>
+<div onclick="quickPay('Water Bill')"><span>💧</span>Water</div>
+<div onclick="quickPay('Gas Bill')"><span>🔥</span>Gas</div>
+<div onclick="quickPay('Internet Bill')"><span>🌐</span>Internet</div>
+<div onclick="showSection('cards')"><span>💳</span>My Cards</div>
+</div>
+</div>
+
+<!-- SEND -->
+<div id="send" class="card hidden">
+<h3>⬆️ Send Money</h3>
+<input id="sendTo" placeholder="To - Name / Mobile / UPI ID">
+<input id="sendAmt" type="number" placeholder="Amount ₹">
+<select id="sendType"><option>UPI Transfer</option><option>Bank Transfer</option><option>IMPS</option><option>NEFT</option></select>
+<button class="btn btn-blue" style="width:100%" onclick="sendMoney()">Send Now</button>
+</div>
+
+<!-- ADD -->
+<div id="add" class="card hidden">
+<h3>⬇️ Add Money</h3>
+<input id="addAmt" type="number" placeholder="Amount ₹">
+<button class="btn btn-green" style="width:100%" onclick="addMoney()">Add to Wallet</button>
+</div>
+
+<!-- CARDS -->
+<div id="cards" class="card hidden">
+<h3>💳 My Cards</h3>
+<div style="background:linear-gradient(135deg,#111827,#4b5563);color:#fff;padding:18px;border-radius:14px;margin-bottom:10px">
+<p>SafeBank PLATINUM</p><h2 style="letter-spacing:2px;margin:10px 0">5321 •••• •••• 4567</h2><p style="font-size:13px">VALID THRU 12/29 &nbsp; • &nbsp; VISA</p>
+</div>
+<p>💳 Debit Card: <b>Active</b> &nbsp; | &nbsp; Limit: ₹1,00,000</p>
+</div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between"><h3>Recent Transactions</h3><button onclick="clearTxns()" style="border:0;background:none;color:#dc2626;cursor:pointer;font-weight:700">Clear</button></div>
+<input id="searchTxn" placeholder="🔍 Search transactions..." oninput="renderTxns()">
+<div id="txnList"></div>
+</div>
+
+<div class="card" style="text-align:center;color:#64748b;font-size:13px">
+<b style="color:#0f2a5a">SafeBank</b> • Built by Munthaj Shaik • CodeAlpha Internship<br>100% Secure • 24x7 Support • Made in India 🇮🇳
+</div>
+
+</div>
+</div>
+
+<script>
+let balance = 50000;
+let txns = [
+{name:"Salary - CodeAlpha",amt:25000,type:"plus",date:"Today"},
+{name:"Amazon Shopping",amt:1499,type:"minus",date:"Today"},
+{name:"Swiggy Food",amt:499,type:"minus",date:"Yesterday"},
+{name:"UPI - From Ammi",amt:5000,type:"plus",date:"Yesterday"},
+{name:"Netflix Subscription",amt:649,type:"minus",date:"2 days ago"},
+];
+
+function login(){
+let n=document.getElementById('userName').value.trim();
+let p=document.getElementById('userPin').value.trim();
+if(!n){alert("Please enter your name");return}
+if(p.length<4){alert("Please enter 4-digit PIN");return}
+document.getElementById('loginPage').classList.add('hidden');
+document.getElementById('appPage').classList.remove('hidden');
+document.getElementById('helloName').textContent="Hi, "+n+" 👋";
+document.getElementById('accName').textContent=n+" • Chanda Nagar, Hyderabad";
+updateUI();
+}
+function logout(){location.reload()}
+function showSection(id){
+['send','add','cards'].forEach(s=>document.getElementById(s).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+function updateUI(){
+document.getElementById('balance').textContent="₹"+balance.toLocaleString('en-IN');
+renderTxns();
+}
+function renderTxns(){
+let q=(document.getElementById('searchTxn').value||"").toLowerCase();
+let html="";
+txns.filter(t=>t.name.toLowerCase().includes(q)).forEach(t=>{
+html+=`<div class="txn"><div><b>${t.name}</b><br><small>${t.date}</small></div><b class="${t.type}">${t.type==='plus'?'+':'-'} ₹${t.amt.toLocaleString('en-IN')}</b></div>`;
+});
+document.getElementById('txnList').innerHTML=html||"<p style='text-align:center;color:#94a3b8'>No transactions found</p>";
+}
+function sendMoney(){
+let to=document.getElementById('sendTo').value.trim();
+let amt=parseInt(document.getElementById('sendAmt').value);
+if(!to||!amt){alert("Enter name and amount");return}
+if(amt>balance){alert("Insufficient Balance!");return}
+balance-=amt;
+txns.unshift({name:"Sent to "+to,amt:amt,type:"minus",date:"Just now"});
+document.getElementById('sendTo').value="";document.getElementById('sendAmt').value="";
+updateUI();alert("✅ ₹"+amt+" sent to "+to+" successfully!");
+}
+function addMoney(){
+let amt=parseInt(document.getElementById('addAmt').value);
+if(!amt){alert("Enter amount");return}
+balance+=amt;
+txns.unshift({name:"Money Added via UPI",amt:amt,type:"plus",date:"Just now"});
+document.getElementById('addAmt').value="";
+updateUI();alert("✅ ₹"+amt+" added successfully!");
+}
+function quickPay(service){
+let amt=prompt("Enter amount for "+service+" (₹):","299");
+if(!amt)return; amt=parseInt(amt);
+if(amt>balance){alert("Insufficient Balance!");return}
+balance-=amt;
+txns.unshift({name:service,amt:amt,type:"minus",date:"Just now"});
+updateUI();alert("✅ "+service+" of ₹"+amt+" paid successfully!");
+}
+function clearTxns(){if(confirm("Clear all transactions?")){txns=[];updateUI()}}
+updateUI();
+</script>
+</body>
+</html>
